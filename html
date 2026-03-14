@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>HomeFit PRO - Годовой план</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background: #f5f7fa;
+            min-height: 100vh;
+            padding: 16px;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        /* Табы навигации */
+        .tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+            background: white;
+            padding: 8px;
+            border-radius: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .tab {
+            flex: 1;
+            text-align: center;
+            padding: 12px;
+            border-radius: 25px;
+            font-weight: 600;
+            color: #666;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .tab.active {
+            background: linear-gradient(135deg, #4ECDC4, #45B7AA);
+            color: white;
+        }
+
+        /* Карточка веса */
+        .weight-card {
+            background: linear-gradient(135deg, #FF6B6B, #FF8E53);
+            color: white;
+            border-radius: 24px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 20px rgba(255, 107, 107, 0.3);
+        }
+
+        .weight-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .current-weight {
+            font-size: 3rem;
+            font-weight: bold;
+        }
+
+        .weight-input-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .weight-input-group input {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 16px;
+            background: rgba(255,255,255,0.25);
+            color: white;
+        }
+
+        .weight-input-group button {
+            background: white;
+            border: none;
+            border-radius: 16px;
+            padding: 0 20px;
+            color: #FF6B6B;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        /* Панель статистики */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 20px;
+            padding: 15px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #4ECDC4;
+            line-height: 1.2;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: #999;
+        }
+
+        /* Годовой план */
+        .year-plan {
+            background: white;
+            border-radius: 24px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .plan-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .plan-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+        }
+
+        .plan-badge {
+            background: #4ECDC4;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+        }
+
+        .plan-progress {
+            height: 12px;
+            background: #f0f0f0;
+            border-radius: 6px;
+            overflow: hidden;
+            margin: 15px 0;
+        }
+
+        .plan-progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4ECDC4, #45B7AA);
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        .months-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-top: 20px;
+        }
+
+        .month-card {
+            background: #f8f9fa;
+            border-radius: 16px;
+            padding: 12px;
+            text-align: center;
+            border: 2px solid transparent;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .month-card.active {
+            border-color: #4ECDC4;
+            background: #e8f8f6;
+        }
+
+        .month-name {
+            font-weight: 600;
+            color: #333;
+            font-size: 0.9rem;
+        }
+
+        .month-focus {
+            font-size: 0.7rem;
+            color: #999;
+            margin-top: 4px;
+        }
+
+        /* Секция камеры */
+        .camera-section {
+            background: white;
+            border-radius: 24px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .camera-preview {
+            width: 100%;
+            height: 200px;
+            background: #333;
+            border-radius: 20px;
+            overflow: hidden;
+            position: relative;
+            margin-bottom: 15px;
+        }
+
+        #cameraFeed {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .camera-overlay {
+            position: absolute;
+            bottom: 10px;
+            left: 0;
+            right: 0;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .camera-btn {
+            background: rgba(255,255,255,0.9);
+            border: none;
+            border-radius: 30px;
+            padding: 12px 24px;
+            font-weight: 600;
+            color: #333;
+            cursor: pointer;
+            backdrop-filter: blur(5px);
+        }
+
+        .food-result {
+            background: #f8f9fa;
+            border-radius: 16px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+
+        .food-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .food-name {
+            font-weight: 500;
+            color: #333;
+        }
+
+        .food-cal {
+            color: #FF6B6B;
+            font-weight: 600;
+        }
+
+        .total-calories {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: #4ECDC4;
+            text-align: right;
+            margin-top: 10px;
+        }
+
+        /* Статистика упражнений */
+        .exercise-stats {
+            background: white;
+            border-radius: 24px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .stat-row {
+            display: flex;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .stat-icon {
+            font-size: 2rem;
+            width: 50px;
+            text-align: center;
+        }
+
+        .stat-info {
+            flex: 1;
+        }
+
+        .stat-info h4 {
+            font-size: 1rem;
+            color: #333;
+        }
+
+        .stat-bar-bg {
+            height: 8px;
+            background: #f0f0f0;
+            border-radius: 4px;
+            margin-top: 8px;
+            overflow: hidden;
+        }
+
+        .stat-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4ECDC4, #45B7AA);
+            border-radius: 4px;
+            width: 0%;
+        }
+
+        .stat-numbers {
+            font-weight: 600;
+            color: #4ECDC4;
+            margin-left: 10px;
+        }
+
+        /* Тренировка дня */
+        .workout-card {
+            background: white;
+            border-radius: 24px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .exercise-check {
+            display: flex;
+            align-items: center;
+            padding: 12px 0;
+        }
+
+        .exercise-check input[type="checkbox"] {
+            width: 24px;
+            height: 24px;
+            margin-right: 15px;
+            accent-color: #4ECDC4;
+        }
+
+        .complete-btn {
+            background: #4ECDC4;
+            color: white;
+            border: none;
+            border-radius: 16px;
+            padding: 16px;
+            font-size: 1rem;
+            font-weight: 600;
+            width: 100%;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Навигация -->
+        <div class="tabs">
+            <div class="tab active" onclick="switchTab('main')">🏠 Главная</div>
+            <div class="tab" onclick="switchTab('stats')">📊 Статистика</div>
+            <div class="tab" onclick="switchTab('plan')">📅 Годовой план</div>
+            <div class="tab" onclick="switchTab('food')">🍔 Еда</div>
+        </div>
+
+        <!-- Основная вкладка (тренировки) -->
+        <div id="mainTab">
+            <!-- Вес -->
+            <div class="weight-card">
+                <div class="weight-header">
+                    <span class="current-weight" id="currentWeight">70 кг</span>
+                    <span>Сегодня</span>
+                </div>
+                <div class="weight-input-group">
+                    <input type="number" id="weightInput" placeholder="Новый вес" step="0.1">
+                    <button onclick="updateWeight()">Сохранить</button>
+                </div>
+            </div>
+
+            <!-- Тренировка дня -->
+            <div class="workout-card">
+                <h3 style="margin-bottom: 15px;">🔥 Тренировка дня</h3>
+                <div id="dailyExercises"></div>
+                <button class="complete-btn" onclick="completeDailyWorkout()">✅ Завершить тренировку</button>
+            </div>
+        </div>
+
+        <!-- Вкладка статистики -->
+        <div id="statsTab" style="display: none;">
+            <!-- Общая статистика -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value" id="totalWorkouts">0</div>
+                    <div class="stat-label">Тренировок</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="totalSquats">0</div>
+                    <div class="stat-label">Приседаний</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="totalPushups">0</div>
+                    <div class="stat-label">Отжиманий</div>
+                </div>
+            </div>
+
+            <!-- Детальная статистика по упражнениям -->
+            <div class="exercise-stats">
+                <h3 style="margin-bottom: 15px;">📈 Прогресс упражнений</h3>
+                <div id="exerciseStatsList"></div>
+            </div>
+
+            <!-- График веса (упрощённый) -->
+            <div class="weight-card" style="background: linear-gradient(135deg, #4ECDC4, #45B7AA);">
+                <h3 style="color: white; margin-bottom: 15px;">⚖️ Динамика веса</h3>
+                <div id="weightHistory"></div>
+            </div>
+        </div>
+
+        <!-- Вкладка годового плана -->
+        <div id="planTab" style="display: none;">
+            <div class="year-plan">
+                <div class="plan-header">
+                    <span class="plan-title">🌟 Годовой план 2024</span>
+                    <span class="plan-badge" id="planProgressText">0%</span>
+                </div>
+                <div class="plan-progress">
+                    <div class="plan-progress-fill" id="planProgressBar" style="width: 0%;"></div>
+                </div>
+                
+                <div class="months-grid" id="monthsGrid"></div>
+                
+                <div style="margin-top: 20px; padding: 15px; background: #f8f9fa; border-radius: 16px;" id="monthDetails">
+                    <h4>Январь 2024: Базовый уровень</h4>
+                    <p style="color: #666; margin-top: 10px;">Цель: 30 отжиманий, 50 приседаний</p>
+                    <p style="color: #999; font-size: 0.9rem;">Прогресс: 0/30 отжиманий</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Вкладка с калориями -->
+        <div id="foodTab" style="display: none;">
+            <div class="camera-section">
+                <h3 style="margin-bottom: 15px;">📸 Фото еды</h3>
+                
+                <div class="camera-preview">
+                    <video id="cameraFeed" autoplay playsinline></video>
+                    <div class="camera-overlay">
+                        <button class="camera-btn" onclick="captureFood()">📸 Сфоткать</button>
+                        <button class="camera-btn" onclick="analyzeFood()">🔍 Анализ</button>
+                    </div>
+                </div>
+
+                <!-- Ручной ввод -->
+                <div style="display: flex; gap: 10px; margin-bottom: 15px;">
+                    <input type="text" id="foodName" placeholder="Название еды" style="flex: 1; padding: 12px; border: 2px solid #eee; border-radius: 16px;">
+                    <input type="number" id="foodCalories" placeholder="Ккал" style="width: 80px; padding: 12px; border: 2px solid #eee; border-radius: 16px;">
+                    <button onclick="addFood()" style="background: #4ECDC4; color: white; border: none; border-radius: 16px; padding: 0 15px;">+</button>
+                </div>
+
+                <!-- Результаты -->
+                <div class="food-result" id="foodList">
+                    <div class="food-item">
+                        <span class="food-name">Сегодня съедено:</span>
+                        <span class="total-calories" id="totalCalories">0 ккал</span>
+                    </div>
+                </div>
+
+                <!-- Дневная норма -->
+                <div style="background: #f8f9fa; border-radius: 16px; padding: 15px; margin-top: 15px;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                        <span>Норма: <span id="dailyNorm">2500</span> ккал</span>
+                        <span>Осталось: <span id="remainingCalories">2500</span> ккал</span>
+                    </div>
+                    <div class="plan-progress">
+                        <div class="plan-progress-fill" id="calorieProgress" style="width: 0%;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== БАЗА ДАННЫХ ====================
+        const exercises = {
+            pushups: { name: 'Отжимания', icon: '💪', baseCount: 0 },
+            squats: { name: 'Приседания', icon: '🦵', baseCount: 0 },
+            situps: { name: 'Пресс', icon: '💪', baseCount: 0 },
+            pullups: { name: 'Подтягивания', icon: '⬆️', baseCount: 0 },
+            lunges: { name: 'Выпады', icon: '🏃', baseCount: 0 },
+            plank: { name: 'Планка (мин)', icon: '📏', baseCount: 0 }
+        };
+
+        // ==================== ГОДОВОЙ ПЛАН ====================
+        const yearPlan = [
+            { month: 'Янв', name: 'Январь', focus: 'База', goal: '30 отжиманий, 50 приседаний', target: 30 },
+            { month: 'Фев', name: 'Февраль', focus: 'Сила', goal: '40 отжиманий, 70 приседаний', target: 40 },
+            { month: 'Мар', name: 'Март', focus: 'Выносливость', goal: '50 отжиманий, 100 приседаний', target: 50 },
+            { month: 'Апр', name: 'Апрель', focus: 'Рельеф', goal: '15 подтягиваний', target: 15 },
+            { month: 'Май', name: 'Май', focus: 'Скорость', goal: '60 отжиманий, 120 приседаний', target: 60 },
+            { month: 'Июн', name: 'Июнь', focus: 'Форма', goal: '70 отжиманий за раз', target: 70 },
+            { month: 'Июл', name: 'Июль', focus: 'Пик', goal: '100 отжиманий, 150 приседаний', target: 100 },
+            { month: 'Авг', name: 'Август', focus: 'Поддержка', goal: 'Удержание формы', target: 80 },
+            { month: 'Сен', name: 'Сентябрь', focus: 'Прогресс', goal: '80 отжиманий, 200 приседаний', target: 80 },
+            { month: 'Окт', name: 'Октябрь', focus: 'Сила 2.0', goal: '100 отжиманий, 250 приседаний', target: 100 },
+            { month: 'Ноя', name: 'Ноябрь', focus: 'Выносливость', goal: '5 минут планки', target: 5 },
+            { month: 'Дек', name: 'Декабрь', focus: 'Результат', goal: '150 отжиманий, 300 приседаний', target: 150 }
+        ];
+
+        // ==================== СОСТОЯНИЕ ====================
+        let state = {
+            weight: parseFloat(localStorage.getItem('weight')) || 70,
+            weightHistory: JSON.parse(localStorage.getItem('weightHistory')) || [{ date: '2024-01-01', weight: 70 }],
+            workouts: JSON.parse(localStorage.getItem('workouts')) || [],
+            exerciseStats: JSON.parse(localStorage.getItem('exerciseStats')) || {
+                pushups: 0, squats: 0, situps: 0, pullups: 0, lunges: 0, plank: 0
+            },
+            calories: JSON.parse(localStorage.getItem('calories')) || [],
+            dailyNorm: 2500
+        };
+
+        let currentTab = 'main';
+        let cameraStream = null;
+
+        // ==================== ИНИЦИАЛИЗАЦИЯ ====================
+        document.addEventListener('DOMContentLoaded', () => {
+            initCamera();
+            renderDailyExercises();
+            updateAllStats();
+            renderMonthsPlan();
+            renderWeightHistory();
+            renderFoodList();
+            switchTab('main');
+        });
+
+        // ==================== КАМЕРА ====================
+        async function initCamera() {
+            try {
+                cameraStream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { facingMode: 'environment' } 
+                });
+                const video = document.getElementById('cameraFeed');
+                if (video) video.srcObject = cameraStream;
+            } catch (err) {
+                console.log('Камера не доступна', err);
+            }
+        }
+
+        // Функция для анализа еды через DeepSeek Vision API
+        async function analyzeFood() {
+            const video = document.getElementById('cameraFeed');
+            const canvas = document.createElement('canvas');
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            canvas.getContext('2d').drawImage(video, 0, 0);
+            
+            const imageData = canvas.toDataURL('image/jpeg').split(',')[1];
+            
+            // Показываем загрузку
+            document.getElementById('foodList').innerHTML += '<div>🔍 Анализируем еду...</div>';
+            
+            try {
+                // Здесь используем DeepSeek Vision API
+                const response = await fetch('https://api.deepseek.com/v1/chat/completions', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ВСТАВЬ_СВОЙ_API_КЛЮЧ_ЗДЕСЬ' // Бесплатный ключ можно получить на platform.deepseek.com
+                    },
+                    body: JSON.stringify({
+                        model: "deepseek-vision",
+                        messages: [
+                            {
+                                role: "user",
+                                content: [
+                                    {
+                                        type: "text",
+                                        text: "Определи что за еда на фото и сколько в ней примерно калорий. Ответ дай в формате: название | калории"
+                                    },
+                                    {
+                                        type: "image_url",
+                                        image_url: {
+                                            url: `data:image/jpeg;base64,${imageData}`
+                                        }
+                                    }
+                                ]
+                            }
+                        ]
+                    })
+                });
+
+                const data = await response.json();
+                const result = data.choices[0].message.content;
+                
+                // Парсим ответ
+                const parts = result.split('|');
+                if (parts.length >= 2) {
+                    const foodName = parts[0].trim();
+                    const calories = parseInt(parts[1].trim());
+                    
+                    // Добавляем в список
+                    state.calories.push({
+                        name: foodName,
+                        calories: calories,
+                        date: new Date().toLocaleDateString()
+                    });
+                    
+                    saveState();
+                    renderFoodList();
+                }
+                
+            } catch (error) {
+                alert('Ошибка анализа. Добавьте калории вручную');
+                console.error(error);
+            }
+        }
+
+        // Ручное добавление еды
+        function addFood() {
+            const name = document.getElementById('foodName').value;
+            const cal = parseInt(document.getElementById('foodCalories').value);
+            
+            if (name && cal) {
+                state.calories.push({
+                    name: name,
+                    calories: cal,
+                    date: new Date().toLocaleDateString()
+                });
+                
+                saveState();
+                renderFoodList();
+                
+                document.getElementById('foodName').value = '';
+                document.getElementById('foodCalories').value = '';
+            }
+        }
+
+        // Рендер списка еды
+        function renderFoodList() {
+            const today = new Date().toLocaleDateString();
+            const todayFood = state.calories.filter(f => f.date === today);
+            const total = todayFood.reduce((sum, f) => sum + f.calories, 0);
+            
+            let html = '';
+            todayFood.forEach(f => {
+                html += `
+                    <div class="food-item">
+                        <span class="food-name">${f.name}</span>
+                        <span class="food-cal">${f.calories} ккал</span>
+                    </div>
+                `;
+            });
+            
+            document.getElementById('foodList').innerHTML = html + 
+                `<div class="total-calories">${total} ккал</div>`;
+            
+            document.getElementById('totalCalories').textContent = total + ' ккал';
+            
+            const remaining = state.dailyNorm - total;
+            document.getElementById('remainingCalories').textContent = remaining + ' ккал';
+            
+            const percent = (total / state.dailyNorm) * 100;
+            document.getElementById('calorieProgress').style.width = percent + '%';
+        }
+
+        // ==================== СТАТИСТИКА УПРАЖНЕНИЙ ====================
+        function updateExerciseStats(exercise, count) {
+            state.exerciseStats[exercise] += count;
+            saveState();
+            updateAllStats();
+        }
+
+        function renderExerciseStats() {
+            const statsList = document.getElementById('exerciseStatsList');
+            if (!statsList) return;
+            
+            let html = '';
+            let max = Math.max(...Object.values(state.exerciseStats));
+            
+            for (let [key, value] of Object.entries(state.exerciseStats)) {
+                const percent = max > 0 ? (value / max) * 100 : 0;
+                const exInfo = exercises[key] || { name: key, icon: '💪' };
+                
+                html += `
+                    <div class="stat-row">
+                        <span class="stat-icon">${exInfo.icon}</span>
+                        <div class="stat-info">
+                            <h4>${exInfo.name}</h4>
+                            <div class="stat-bar-bg">
+                                <div class="stat-bar-fill" style="width: ${percent}%;"></div>
+                            </div>
+                        </div>
+                        <span class="stat-numbers">${value}</span>
+                    </div>
+                `;
+            }
+            
+            statsList.innerHTML = html;
+            
+            // Обновляем общие числа
+            document.getElementById('totalSquats').textContent = state.exerciseStats.squats || 0;
+            document.getElementById('totalPushups').textContent = state.exerciseStats.pushups || 0;
+            document.getElementById('totalWorkouts').textContent = state.workouts.length;
+        }
+
+        // ==================== ГОДОВОЙ ПЛАН ====================
+        function renderMonthsPlan() {
+            const grid = document.getElementById('monthsGrid');
+            let html = '';
+            
+            yearPlan.forEach((month, index) => {
+                const progress = calculateMonthProgress(index);
+                html += `
+                    <div class="month-card ${index === getCurrentMonth() ? 'active' : ''}" 
+                         onclick="showMonthDetails(${index})">
+                        <div class="month-name">${month.month}</div>
+                        <div class="month-focus">${month.focus}</div>
+                        <div style="font-size: 0.8rem; color: #4ECDC4; margin-top: 5px;">
+                            ${progress}%
+                        </div>
+                    </div>
+                `;
+            });
+            
+            grid.innerHTML = html;
+            updateYearProgress();
+        }
+
+        function calculateMonthProgress(monthIndex) {
+            // Упрощённый расчёт прогресса
+            const totalTarget = yearPlan[monthIndex].target;
+            const currentProgress = state.exerciseStats.pushups || 0;
+            return Math.min(100, Math.round((currentProgress / (totalTarget * 10)) * 100));
+        }
+
+        function getCurrentMonth() {
+            return new Date().getMonth();
+        }
+
+        function updateYearProgress() {
+            let totalProgress = 0;
+            yearPlan.forEach((_, index) => {
+                totalProgress += calculateMonthProgress(index);
+            });
+            
+            const avgProgress = totalProgress / 12;
+            document.getElementById('planProgressBar').style.width = avgProgress + '%';
+            document.getElementById('planProgressText').textContent = avgProgress + '%';
+        }
+
+        function showMonthDetails(index) {
+            const month = yearPlan[index];
+            document.getElementById('monthDetails').innerHTML = `
+                <h4>${month.name} 2024: ${month.focus}</h4>
+                <p style="color: #666; margin-top: 10px;">Цель: ${month.goal}</p>
+                <p style="color: #999; font-size: 0.9rem;">
+                    Прогресс: ${calculateMonthProgress(index)}% выполнено
+                </p>
+            `;
+        }
+
+        // ==================== ТРЕНИРОВКИ ====================
+        function renderDailyExercises() {
+            const exercises = [
+                { name: 'Приседания', count: 30, icon: '🦵', key: 'squats' },
+                { name: 'Отжимания', count: 20, icon: '💪', key: 'pushups' },
+                { name: 'Скручивания', count: 25, icon: '💪', key: 'situps' },
+                { name: 'Выпады', count: 15, icon: '🏃', key: 'lunges' },
+                { name: 'Планка', count: '60 сек', icon: '📏', key: 'plank' }
+            ];
+            
+            let html = '';
+            exercises.forEach((ex, index) => {
+                html += `
+                    <div class="exercise-check">
+                        <input type="checkbox" id="ex${index}" onchange="trackExercise('${ex.key}', ${ex.count}, this.checked)">
+                        <span style="flex: 1;">${ex.icon} ${ex.name}: ${ex.count}</span>
+                    </div>
+                `;
+            });
+            
+            document.getElementById('dailyExercises').innerHTML = html;
+        }
+
+        function trackExercise(key, count, completed) {
+            if (completed) {
+                updateExerciseStats(key, count);
+            }
+        }
+
+        function completeDailyWorkout() {
+            state.workouts.push({
+                date: new Date().toLocaleDateString(),
+                type: 'daily'
+            });
+            saveState();
+            updateAllStats();
+            alert('🎉 Тренировка завершена! Статистика обновлена');
+        }
+
+        // ==================== ВЕС ====================
+        function updateWeight() {
+            const newWeight = parseFloat(document.getElementById('weightInput').value);
+            if (newWeight) {
+                state.weight = newWeight;
+                state.weightHistory.push({
+                    date: new Date().toLocaleDateString(),
+                    weight: newWeight
+                });
+                
+                document.getElementById('currentWeight').textContent = newWeight + ' кг';
+                saveState();
+                renderWeightHistory();
+            }
+        }
+
+        function renderWeightHistory() {
+            const history = state.weightHistory.slice(-7);
+            let html = '<div style="color: white;">';
+            history.forEach(h => {
+                html += `<div style="display: flex; justify-content: space-between; margin: 5px 0;">
+                    <span>${h.date}</span>
+                    <span>${h.weight} кг</span>
+                </div>`;
+            });
+            html += '</div>';
+            document.getElementById('weightHistory').innerHTML = html;
+        }
+
+        // ==================== НАВИГАЦИЯ ====================
+        function switchTab(tab) {
+            currentTab = tab;
+            
+            // Скрываем все табы
+            document.getElementById('mainTab').style.display = 'none';
+            document.getElementById('statsTab').style.display = 'none';
+            document.getElementById('planTab').style.display = 'none';
+            document.getElementById('foodTab').style.display = 'none';
+            
+            // Показываем нужный
+            document.getElementById(tab + 'Tab').style.display = 'block';
+            
+            // Обновляем активный класс
+            document.querySelectorAll('.tab').forEach((t, i) => {
+                t.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Обновляем данные при переключении
+            if (tab === 'stats') renderExerciseStats();
+            if (tab === 'plan') {
+                renderMonthsPlan();
+                showMonthDetails(getCurrentMonth());
+            }
+            if (tab === 'food') renderFoodList();
+        }
+
+        function updateAllStats() {
+            document.getElementById('currentWeight').textContent = state.weight + ' кг';
+            renderExerciseStats();
+        }
+
+        function saveState() {
+            localStorage.setItem('weight', state.weight);
+            localStorage.setItem('weightHistory', JSON.stringify(state.weightHistory));
+            localStorage.setItem('workouts', JSON.stringify(state.workouts));
+            localStorage.setItem('exerciseStats', JSON.stringify(state.exerciseStats));
+            localStorage.setItem('calories', JSON.stringify(state.calories));
+        }
+
+        function captureFood() {
+            // Заглушка для фото
+            alert('📸 Фото сделано! Теперь нажми "Анализ"');
+        }
+    </script>
+</body>
+</html>
